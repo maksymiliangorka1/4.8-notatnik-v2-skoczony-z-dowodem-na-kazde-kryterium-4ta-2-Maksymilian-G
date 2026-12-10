@@ -10,7 +10,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: `dotnet build` w katalogu `Notatnik` kończy się bez błędów, `git status` nie śledzi `bin/` ani `obj/`, a `dotnet run --project Notatnik` uruchamia puste okno aplikacji.
   - **Proponowany commit**: `T01: szablon`
 
-- [ ] **T02 — Model notatki i struktura ViewModelu**
+- [x] **T02 — Model notatki i struktura ViewModelu**
   - **Zakres pracy**: Utworzenie modelu `Notatnik/Models/Note.cs` (`Title`, `Content`, `CreatedAt` oraz formatowanie nagłówka `## YYYY-MM-DD HH:mm — Tytuł`), klasy bazowej `Notatnik/ViewModels/ViewModelBase.cs` (`INotifyPropertyChanged`), szkieletu `Notatnik/ViewModels/MainViewModel.cs` z polskimi tekstami interfejsu oraz podpięcie `MainViewModel` jako `DataContext` okna w `Notatnik/App.axaml.cs`.
   - **Zamykane kryteria specyfikacji**: Podstawa danych oraz etykiet pod K1, K2, K5, K6 (oraz Art. 5 Konstytucji).
   - **Gotowe, gdy**: `dotnet build` kompiluje projekt z zerem błędów i zerem ostrzeżeń, a okno aplikacji uruchamia się z podpiętym `MainViewModel`.

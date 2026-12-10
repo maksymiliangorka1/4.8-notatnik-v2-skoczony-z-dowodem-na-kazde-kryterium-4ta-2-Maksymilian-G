@@ -7,6 +7,11 @@
 - **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń) oraz uruchomienie okna aplikacji (`Started: True, Title: 'Notatnik'`), a `git status` nie śledzi `bin/` ani `obj/`.
 - **Status**: ZALICZONE (`T01: szablon`).
 
+### T02 — Model notatki i struktura ViewModelu
+- **Polecenie**: Dodanie `Notatnik/Models/Note.cs`, `Notatnik/ViewModels/ViewModelBase.cs`, `Notatnik/ViewModels/MainViewModel.cs` i podpięcie `DataContext` w `Notatnik/App.axaml.cs`.
+- **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń) oraz uruchomienie okna (`Started: True, Title: 'Notatnik'`).
+- **Status**: ZALICZONE (`T02: struktura interfejsu`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)
