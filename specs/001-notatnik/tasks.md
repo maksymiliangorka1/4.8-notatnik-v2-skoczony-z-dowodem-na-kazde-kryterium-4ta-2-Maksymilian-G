@@ -28,7 +28,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: `dotnet build` i `dotnet run --project Notatnik` otwierają okno z widocznymi wszystkimi trzema panelami, polskimi etykietami oraz działającymi wiązaniami do `MainViewModel`.
   - **Proponowany commit**: `T04: układ okna`
 
-- [ ] **T05 — Bezpieczny zapis notatek do pliku `notatki.md`**
+- [x] **T05 — Bezpieczny zapis notatek do pliku `notatki.md`**
   - **Zakres pracy**: Utworzenie `Notatnik/Services/INoteStorageService.cs` oraz `Notatnik/Services/MarkdownNoteStorageService.cs` z bezpiecznym zapisem atomowym w UTF-8 do pliku `notatki.md` w bieżącym katalogu roboczym (zapis przez plik tymczasowy `.tmp` i bezpieczna podmiana, umieszczanie nowej notatki na początku pliku `## YYYY-MM-DD HH:mm — Tytuł`, ochrona istniejących wpisów), oraz podpięcie zapisu do `SaveNoteCommand` w `MainViewModel` (natychmiastowe wstawienie na indeks 0 listy i wyczyszczenie formularza).
   - **Zamykane kryteria specyfikacji**: K1 (zapis polskich znaków w UTF-8), K2 (natychmiastowa aktualizacja na górze listy i czyszczenie formularza), K3 (ochrona przed uszkodzeniem dotychczasowych notatek).
   - **Gotowe, gdy**: Zapisanie notatki przez aplikację tworzy/aktualizuje `notatki.md` w UTF-8 z nowym wpisem na samej górze w wymaganym formacie, poprzednie notatki pozostają nienaruszone, a formularz się czyści.

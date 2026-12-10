@@ -22,6 +22,11 @@
 - **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń) oraz uruchomienie okna (`Started: True, Title: 'Notatnik-V2'`).
 - **Status**: ZALICZONE (`T04: układ okna`).
 
+### T05 — Bezpieczny zapis notatek do pliku `notatki.md`
+- **Polecenie**: Dodanie `INoteStorageService.cs` i `MarkdownNoteStorageService.cs` (zapis atomowy przez plik `.tmp` i `File.Replace`/`File.Move`, kodowanie UTF-8, umieszczanie nowego wpisu na początku pliku `## YYYY-MM-DD HH:mm — Tytuł`) oraz podpięcie zapisu w `MainViewModel.cs`.
+- **Sprawdzenie**: Kompilacja `dotnet build` (0 błędów, 0 ostrzeżeń) oraz test uruchomieniowy zapisu dwóch notatek w tym `Żółć, łąka i źdźbło` (`Count=2`, najnowszy wpis na początku pliku i listy, formularz wyczyszczony, `CanSave=False`).
+- **Status**: ZALICZONE (`T05: zapis notatek`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)

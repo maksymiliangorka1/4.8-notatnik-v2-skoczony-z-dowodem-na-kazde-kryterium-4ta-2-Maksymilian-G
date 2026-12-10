@@ -1,7 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using Notatnik.Models;
+using Notatnik.Services;
 
 namespace Notatnik.ViewModels;
 
@@ -12,14 +14,17 @@ public class MainViewModel : ViewModelBase
 {
     public const string EmptyPreviewMessage = "Wybierz notatkę z listy, aby wyświetlić jej treść";
 
+    private readonly INoteStorageService _storageService;
     private Note? _selectedNote;
     private string _newNoteTitle = string.Empty;
     private string _newNoteContent = string.Empty;
     private string? _errorMessage;
+    private bool _isBusy;
 
-    public MainViewModel()
+    public MainViewModel(INoteStorageService? storageService = null)
     {
-        SaveNoteCommand = new RelayCommand(ExecuteSaveInMemory, () => CanSave);
+        _storageService = storageService ?? new MarkdownNoteStorageService();
+        SaveNoteCommand = new RelayCommand(ExecuteSave, () => CanSave && !_isBusy);
     }
 
     public event EventHandler? RequestTitleFocus;
@@ -88,9 +93,37 @@ public class MainViewModel : ViewModelBase
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
-    public bool CanSave => !string.IsNullOrWhiteSpace(NewNoteTitle);
+    public bool CanSave => !string.IsNullOrWhiteSpace(NewNoteTitle) && !_isBusy;
 
     public ICommand SaveNoteCommand { get; }
+
+    public async Task SaveNoteAsync()
+    {
+        if (!CanSave)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        ((RelayCommand)SaveNoteCommand).RaiseCanExecuteChanged();
+
+        try
+        {
+            Note note = BuildDraftNote();
+            await _storageService.SaveNoteAsync(note);
+            CompleteSuccessfulSave(note);
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Nie udało się zapisać notatki na dysku.";
+        }
+        finally
+        {
+            _isBusy = false;
+            OnPropertyChanged(nameof(CanSave));
+            ((RelayCommand)SaveNoteCommand).RaiseCanExecuteChanged();
+        }
+    }
 
     protected static string SanitizeTitle(string rawTitle)
     {
@@ -120,14 +153,8 @@ public class MainViewModel : ViewModelBase
         RequestTitleFocus?.Invoke(this, EventArgs.Empty);
     }
 
-    private void ExecuteSaveInMemory()
+    private async void ExecuteSave()
     {
-        if (!CanSave)
-        {
-            return;
-        }
-
-        // Tymczasowe dodanie w pamięci; zapis atomowy na dysk zostanie podpięty w T05.
-        CompleteSuccessfulSave(BuildDraftNote());
+        await SaveNoteAsync();
     }
 }
