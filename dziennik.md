@@ -27,6 +27,11 @@
 - **Sprawdzenie**: Kompilacja `dotnet build` (0 błędów, 0 ostrzeżeń) oraz test uruchomieniowy zapisu dwóch notatek w tym `Żółć, łąka i źdźbło` (`Count=2`, najnowszy wpis na początku pliku i listy, formularz wyczyszczony, `CanSave=False`).
 - **Status**: ZALICZONE (`T05: zapis notatek`).
 
+### T06 — Odczyt notatek z pliku `notatki.md` i start po ponownym uruchomieniu
+- **Polecenie**: Implementacja `ReadAllNotesAsync()` i odpornego parsera Markdown w `MarkdownNoteStorageService.cs` oraz wywołanie `LoadNotesAsync()` w `App.axaml.cs`.
+- **Sprawdzenie**: Kompilacja `dotnet build` (0 błędów, 0 ostrzeżeń), test odczytu 3 notatek utworzonych w tej samej minucie z `## Podtytuł w treści` i polskimi znakami (`LoadedCount=3`, kolejność od najnowszej zachowana, treść nienaruszona) oraz pomiar startu okna (`StartupMs=1344 ms` < 2000 ms).
+- **Status**: ZALICZONE (`T06: odczyt notatek`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)

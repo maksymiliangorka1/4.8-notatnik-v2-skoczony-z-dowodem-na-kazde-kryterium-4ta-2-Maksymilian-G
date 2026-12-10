@@ -34,7 +34,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: Zapisanie notatki przez aplikację tworzy/aktualizuje `notatki.md` w UTF-8 z nowym wpisem na samej górze w wymaganym formacie, poprzednie notatki pozostają nienaruszone, a formularz się czyści.
   - **Proponowany commit**: `T05: zapis notatek`
 
-- [ ] **T06 — Odczyt notatek z pliku `notatki.md` i start po ponownym uruchomieniu**
+- [x] **T06 — Odczyt notatek z pliku `notatki.md` i start po ponownym uruchomieniu**
   - **Zakres pracy**: Implementacja metody odczytu w `MarkdownNoteStorageService` parsującej `notatki.md` w UTF-8 według dokładnego wzorca nagłówka `## YYYY-MM-DD HH:mm — Tytuł` (odporność na `## ` użyte wewnątrz treści notatki, zachowanie kolejności od najnowszej także w obrębie tej samej minuty) oraz automatyczne ładowanie listy przy starcie `MainViewModel` / okna głównego.
   - **Zamykane kryteria specyfikacji**: K1 (odczyt polskich znaków UTF-8), K5 (odczyt wszystkich notatek po ponownym uruchomieniu w kolejności od najnowszej, czas startu < 2 s), K6 (wierny podgląd wczytanych notatek).
   - **Gotowe, gdy**: Po dodaniu kilku notatek (w tym z `## ` w treści i polskimi znakami), zamknięciu i ponownym uruchomieniu aplikacji okno otwiera się w < 2 s, a wszystkie notatki wyświetlają się od najnowszej z nienaruszoną treścią.

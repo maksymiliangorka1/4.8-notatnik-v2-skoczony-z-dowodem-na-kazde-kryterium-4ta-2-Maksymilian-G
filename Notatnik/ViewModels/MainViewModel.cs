@@ -97,6 +97,25 @@ public class MainViewModel : ViewModelBase
 
     public ICommand SaveNoteCommand { get; }
 
+    public async Task LoadNotesAsync()
+    {
+        try
+        {
+            var loaded = await _storageService.ReadAllNotesAsync();
+            Notes.Clear();
+            foreach (Note note in loaded)
+            {
+                Notes.Add(note);
+            }
+
+            ErrorMessage = null;
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Nie udało się odczytać notatek z pliku.";
+        }
+    }
+
     public async Task SaveNoteAsync()
     {
         if (!CanSave)

@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Notatnik.Models;
 
@@ -13,6 +16,7 @@ namespace Notatnik.Services;
 public sealed class MarkdownNoteStorageService : INoteStorageService
 {
     private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+    private static readonly Regex HeaderRegex = new(@"^## (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) — (.+)$", RegexOptions.Compiled);
     private readonly string _filePath;
 
     public MarkdownNoteStorageService(string? filePath = null)
@@ -24,11 +28,96 @@ public sealed class MarkdownNoteStorageService : INoteStorageService
 
     public string FilePath => _filePath;
 
-    public Task<IReadOnlyList<Note>> ReadAllNotesAsync()
+    public async Task<IReadOnlyList<Note>> ReadAllNotesAsync()
     {
-        // Pełna implementacja odczytu i parsera zostanie dodana w zadaniu T06.
-        IReadOnlyList<Note> empty = Array.Empty<Note>();
-        return Task.FromResult(empty);
+        if (!File.Exists(_filePath))
+        {
+            return Array.Empty<Note>();
+        }
+
+        string raw = await File.ReadAllTextAsync(_filePath, Utf8NoBom).ConfigureAwait(false);
+        if (string.IsNullOrEmpty(raw))
+        {
+            return Array.Empty<Note>();
+        }
+
+        return ParseNotes(raw);
+    }
+
+    private static IReadOnlyList<Note> ParseNotes(string raw)
+    {
+        string normalized = raw.Replace("\r\n", "\n").Replace('\r', '\n');
+        string[] lines = normalized.Split('\n');
+
+        var headers = new List<(int LineIndex, DateTime CreatedAt, string Title)>();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (TryParseHeader(lines[i], out DateTime createdAt, out string title))
+            {
+                headers.Add((i, createdAt, title));
+            }
+        }
+
+        var parsed = new List<(Note Note, int Order)>(headers.Count);
+        for (int k = 0; k < headers.Count; k++)
+        {
+            int startLine = headers[k].LineIndex;
+            int endLine = k + 1 < headers.Count ? headers[k + 1].LineIndex : lines.Length;
+
+            int sliceStart = startLine + 1;
+            if (sliceStart < endLine && lines[sliceStart].Length == 0)
+            {
+                sliceStart++;
+            }
+
+            int sliceEnd = endLine;
+            if (sliceEnd > sliceStart && lines[sliceEnd - 1].Length == 0)
+            {
+                sliceEnd--;
+            }
+
+            string content = sliceEnd > sliceStart
+                ? string.Join(Environment.NewLine, lines, sliceStart, sliceEnd - sliceStart)
+                : string.Empty;
+
+            parsed.Add((new Note
+            {
+                Title = headers[k].Title,
+                Content = content,
+                CreatedAt = headers[k].CreatedAt
+            }, k));
+        }
+
+        return parsed
+            .OrderByDescending(item => item.Note.CreatedAt)
+            .ThenBy(item => item.Order)
+            .Select(item => item.Note)
+            .ToList();
+    }
+
+    private static bool TryParseHeader(string line, out DateTime createdAt, out string title)
+    {
+        createdAt = default;
+        title = string.Empty;
+
+        Match match = HeaderRegex.Match(line);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        if (!DateTime.TryParseExact(
+                match.Groups[1].Value,
+                "yyyy-MM-dd HH:mm",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out createdAt))
+        {
+            return false;
+        }
+
+        title = match.Groups[2].Value;
+        return true;
     }
 
     public async Task SaveNoteAsync(Note note)
