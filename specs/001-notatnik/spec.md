@@ -26,8 +26,9 @@ Program jest przeznaczony dla:
    - Dopuszcza zapis notatki z pustą treścią, o ile pole tytułu zostało poprawnie wypełnione (krótka notatka-przypomnienie).
 
 2. **Zapisywanie notatek i kontrakt formatu danych**:
-   - Wszystkie notatki są zapisywane do jednego, lokalnego pliku tekstowego w czytelnym formacie Markdown z kodowaniem UTF-8 (zgodnie z decyzją architektoniczną ADR 0001).
-   - Każdy wpis w pliku posiada ustandaryzowaną strukturę: nagłówek Markdown drugiego stopnia z datą i tytułem (`## YYYY-MM-DD HH:mm — Tytuł`), po którym następuje pusta linia i treść notatki.
+   - Wszystkie notatki są zapisywane do jednego, lokalnego pliku tekstowego `notatki.md` w bieżącym katalogu roboczym uruchomienia aplikacji, w czytelnym formacie Markdown z kodowaniem UTF-8 (zgodnie z decyzjami architektonicznymi ADR 0001 i ADR 0002).
+   - Każdy wpis w pliku posiada ustandaryzowaną strukturę: jednowierszowy nagłówek Markdown drugiego stopnia z datą i tytułem (`## YYYY-MM-DD HH:mm — Tytuł`), po którym następuje pusta linia i treść notatki.
+   - Nowo zapisywane notatki są umieszczane na początku pliku, co zachowuje kolejność od najnowszej także w przypadku zapisania wielu notatek w tej samej minucie; ewentualne znaczniki `## ` w treści notatki nie powodują jej podziału na osobne wpisy.
    - Zapewnia bezpieczny zapis danych (zapis atomowy chroniący przed uszkodzeniem lub wyzerowaniem dotychczasowej bazy notatek w przypadku błędu dyskowego lub awarii zasilania).
    - Bezpośrednio po udanym zapisie formularz dodawania notatki zostaje wyczyszczony (pola tytułu i treści stają się puste), kursor automatycznie powraca do pola tytułu, a przycisk zapisu wraca do stanu nieaktywnego.
 
@@ -38,7 +39,7 @@ Program jest przeznaczony dla:
    - Lista jest natychmiast aktualizowana po zapisaniu nowej notatki, bez konieczności przeładowywania programu.
 
 4. **Przeglądanie i podgląd wybranej notatki**:
-   - Umożliwia wskazanie (kliknięcie) notatki na liście w celu wyświetlenia jej pełnego tytułu, daty oraz treści w dedykowanym panelu podglądu.
+   - Umożliwia wskazanie (kliknięcie) notatki na liście w celu wyświetlenia jej pełnego tytułu, daty oraz czystego tekstu treści w dedykowanym panelu podglądu (bez renderowania HTML/WYSIWYG).
    - Kliknięcie notatki na liście nie czyści ani nie niszczy tekstu aktualnie wprowadzanego przez użytkownika w formularzu nowej notatki (niezależne komponenty widoku).
    - W stanie początkowym (przed wybraniem jakiejkolwiek notatki lub przy pustej liście) panel podglądu wyświetla komunikat informacyjny: *„Wybierz notatkę z listy, aby wyświetlić jej treść”*.
 
@@ -49,8 +50,9 @@ Program jest przeznaczony dla:
    - Wszystkie elementy interfejsu (etykiety pól, przyciski, nagłówki kolumn, teksty podpowiedzi) są wyświetlane w języku polskim.
    - W przypadku wystąpienia błędu odczytu lub zapisu (np. brak uprawnień do pliku) program nie przerywa nagle swojego działania, lecz prezentuje czytelny komunikat informujący o naturze problemu w języku polskim w dedykowanym pasku informacyjnym okna.
 
-7. **Trwałość i szybki start**:
-   - Po ponownym uruchomieniu programu aplikacja otwiera się w czasie poniżej 2 sekund i automatycznie ładuje wszystkie wcześniej zapisane notatki z lokalnego pliku.
+7. **Trwałość, brak pliku i szybki start**:
+   - Po ponownym uruchomieniu programu aplikacja otwiera się w czasie poniżej 2 sekund i automatycznie ładuje wszystkie wcześniej zapisane notatki z lokalnego pliku `notatki.md` (odczyt następuje przy starcie programu oraz aktualizacja po zapisie w aplikacji, bez obserwowania zmian w tle).
+   - Jeśli plik `notatki.md` nie istnieje w katalogu roboczym (np. pierwsze uruchomienie lub usunięcie pliku), program otwiera się poprawnie bez komunikatu błędu z pustą listą notatek i tworzy plik `notatki.md` dopiero przy pierwszym poprawnym zapisie notatki.
 
 ---
 
@@ -125,20 +127,23 @@ Program jest przeznaczony dla:
 
 ---
 
-## 6. Do ustalenia
+### Kryterium 7: Zachowanie przy braku pliku danych
+- **Sytuacja początkowa**: W katalogu roboczym programu nie istnieje plik `notatki.md` (np. został usunięty lub przeniesiony przed uruchomieniem).
+- **Działanie użytkownika**: Użytkownik uruchamia program, a następnie opcjonalnie tworzy i zapisuje pierwszą notatkę.
+- **Oczekiwany rezultat**: Kiedy plik `notatki.md` nie istnieje przy starcie, to aplikacja uruchamia się normalnie bez błędu i bez awarii, wyświetla pustą listę notatek oraz komunikat zachęty w panelu podglądu, a po zapisaniu pierwszej notatki automatycznie tworzy plik `notatki.md` z tym wpisem.
+- **Sprawdzenie**:
+  1. Usunąć lub tymczasowo przenieść plik `notatki.md` z katalogu roboczego i uruchomić aplikację.
+  2. Zweryfikować brak komunikatu błędu, pustą listę notatek i obecność komunikatu zachęty w podglądzie.
+  3. Zapisać nową notatkę i sprawdzić, czy plik `notatki.md` został utworzony z poprawną zawartością.
 
-W toku analizy wymagań oraz po niezależnym przeglądzie Pierwszego Czytelnika wyodrębniono następujące kwestie otwarte:
+---
 
-1. **[DO USTALENIA]: Domyślna lokalizacja pliku danych notatek**:
-   - *Wariant A*: Plik danych umieszczony w bieżącym katalogu roboczym obok programu (maksymalna przenośność, łatwy dostęp).
-   - *Wariant B*: Plik danych w standardowym folderze `Dokumenty` bieżącego użytkownika systemu operacyjnego (bezpieczeństwo przed skasowaniem przy aktualizacji programu).
-2. **[DO USTALENIA]: Sposób prezentacji treści w panelu podglądu**:
-   - *Wariant A*: Renderowanie wizualne znaczników Markdown (nagłówki, listy, pogrubienia) w postaci sformatowanej.
-   - *Wariant B*: Prezentacja czystego tekstu Markdown dokładnie tak, jak został wpisany (maksymalna prostota i transparentność).
-3. **[DO USTALENIA]: Zachowanie w przypadku zewnętrznej modyfikacji pliku danych**:
-   - *Wariant A*: Odczyt pliku następuje wyłącznie podczas uruchamiania programu oraz po operacji zapisu z poziomu aplikacji.
-   - *Wariant B*: Aplikacja w tle automatycznie wykrywa zmiany wprowadzone w pliku z zewnątrz i odświeża listę, jeśli plik został zmodyfikowany przez inny edytor tekstu.
-4. **[DO USTALENIA]: Obsługa skrótów klawiszowych**:
-   - Czy program ma obsługiwać globalny skrót zapisu (`Ctrl+S`) oraz przejście klawiszem Tab / Enter między polami formularza?
-5. **[DO USTALENIA]: Limit długości tytułu notatki**:
-   - Czy pole tytułu powinno posiadać sztywny limit znaków (np. 150 znaków), aby zapobiec zaburzeniu czytelności elementów listy?
+## 6. Rozstrzygnięte ustalenia projektowe (zgodnie z ADR 0002)
+
+Wszystkie wcześniejsze kwestie otwarte zostały jednoznacznie rozstrzygnięte (brak nierozstrzygniętych punktów):
+
+1. **Domyślna lokalizacja pliku danych**: Plik `notatki.md` znajduje się w bieżącym katalogu roboczym uruchomienia aplikacji.
+2. **Sposób prezentacji treści w panelu podglądu**: Prezentacja czystego tekstu notatki dokładnie tak, jak został wpisany (bez renderowania znaczników Markdown jako HTML/WYSIWYG).
+3. **Zachowanie przy zewnętrznej modyfikacji pliku**: Odczyt pliku następuje podczas uruchamiania programu; brak automatycznego nasłuchiwania zmian z zewnątrz w tle.
+4. **Obsługa skrótów klawiszowych**: Standardowe przejście klawiszem `Tab` pomiędzy kontrolkami formularza oraz wstawianie nowej linii klawiszem `Enter` w polu treści; bez dodatkowych globalnych skrótów w wersji 001.
+5. **Limit długości tytułu notatki**: Brak sztywnego limitu znaków; długie tytuły nie ucinają danych przy zapisie (są czytelnie prezentowane w widoku listy), a znaki końca linii nie trafiają do jednowierszowego nagłówka.
