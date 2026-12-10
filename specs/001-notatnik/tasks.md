@@ -22,7 +22,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: Projekt kompiluje się bez ostrzeżeń, zmiana `SelectedNote` aktualizuje wyłącznie stan podglądu (nie zmienia `NewNoteTitle` ani `NewNoteContent`), a brak selekcji prezentuje wymagany komunikat zachęty.
   - **Proponowany commit**: `T03: pola notatki`
 
-- [ ] **T04 — Układ okna głównego (zmiana ręczna)**
+- [x] **T04 — Układ okna głównego (wykonane przez agenta na wyraźne polecenie użytkownika)**
   - **Zakres pracy**: Zaprojektowanie i wpisanie przez użytkownika układu w `Notatnik/MainWindow.axaml` (oraz podpięcie fokusu pola tytułu w `Notatnik/MainWindow.axaml.cs`): lewy panel listy notatek (`Lista notatek`, `ListBox` pokazujący tytuł i datę `YYYY-MM-DD HH:mm`), prawy panel górny z formularzem (`Tytuł`, jednowierszowy `TextBox`, `Treść`, wielowierszowy `TextBox` z zawijaniem i `AcceptsReturn="True"`, przycisk `Zapisz notatkę`), prawy panel dolny z podglądem czystego tekstu oraz komunikatem stanu pustego, a także pasek błędów wyświetlający komunikaty po polsku.
   - **Zamykane kryteria specyfikacji**: Warstwa prezentacji dla K1, K2, K4, K6 i Art. 5 Konstytucji.
   - **Gotowe, gdy**: `dotnet build` i `dotnet run --project Notatnik` otwierają okno z widocznymi wszystkimi trzema panelami, polskimi etykietami oraz działającymi wiązaniami do `MainViewModel`.

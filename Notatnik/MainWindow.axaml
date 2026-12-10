@@ -2,8 +2,140 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vm="using:Notatnik.ViewModels"
+        xmlns:models="using:Notatnik.Models"
+        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="640"
+        Width="960" Height="640"
+        MinWidth="720" MinHeight="500"
         x:Class="Notatnik.MainWindow"
-        Title="Notatnik">
-    Welcome to Avalonia!
+        x:DataType="vm:MainViewModel"
+        Title="Notatnik-V2">
+
+    <Grid RowDefinitions="Auto,*" Margin="16" RowSpacing="12">
+        <!-- Pasek komunikatów o błędach I/O -->
+        <Border Grid.Row="0"
+                IsVisible="{Binding HasError}"
+                Background="#FDECEC"
+                BorderBrush="#D93025"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12,8">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#A50E0E"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Główny podział: lewa lista notatek, prawa strona formularz + podgląd -->
+        <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="16">
+            <!-- Lewy panel: Lista notatek -->
+            <Border Grid.Column="0"
+                    BorderBrush="#D0D7DE"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <TextBlock Grid.Row="0"
+                               Text="Lista notatek"
+                               FontSize="16"
+                               FontWeight="SemiBold" />
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Notes}"
+                             SelectedItem="{Binding SelectedNote, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Note">
+                                <StackPanel Spacing="2" Margin="2,4">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding FormattedDate}"
+                                               FontSize="12"
+                                               Opacity="0.7" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Prawy panel: formularz u góry, podgląd u dołu -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="16">
+                <!-- Górny panel: Nowa notatka -->
+                <Border Grid.Row="0"
+                        BorderBrush="#D0D7DE"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Nowa notatka"
+                                   FontSize="16"
+                                   FontWeight="SemiBold" />
+
+                        <TextBlock Text="Tytuł"
+                                   FontWeight="Medium" />
+                        <TextBox x:Name="TitleTextBox"
+                                 Text="{Binding NewNoteTitle, Mode=TwoWay}"
+                                 PlaceholderText="Wpisz tytuł notatki..." />
+
+                        <TextBlock Text="Treść"
+                                   FontWeight="Medium" />
+                        <TextBox x:Name="ContentTextBox"
+                                 Text="{Binding NewNoteContent, Mode=TwoWay}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="120"
+                                 MaxHeight="200"
+                                 VerticalContentAlignment="Top"
+                                 PlaceholderText="Wpisz treść notatki..." />
+
+                        <Button x:Name="SaveButton"
+                                Content="Zapisz notatkę"
+                                Command="{Binding SaveNoteCommand}"
+                                IsEnabled="{Binding CanSave}"
+                                HorizontalAlignment="Left"
+                                Padding="16,8" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Dolny panel: Podgląd wybranej notatki -->
+                <Border Grid.Row="1"
+                        BorderBrush="#D0D7DE"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                        <TextBlock Grid.Row="0"
+                                   Text="Podgląd"
+                                   FontSize="16"
+                                   FontWeight="SemiBold" />
+
+                        <TextBlock Grid.Row="1"
+                                   IsVisible="{Binding HasNoSelectedNote}"
+                                   Text="{Binding PreviewPlaceholder}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.65" />
+
+                        <ScrollViewer Grid.Row="1"
+                                      IsVisible="{Binding HasSelectedNote}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{Binding PreviewTitle}"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding PreviewDate}"
+                                           FontSize="12"
+                                           Opacity="0.7" />
+                                <Separator />
+                                <TextBlock Text="{Binding PreviewContent}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
 </Window>

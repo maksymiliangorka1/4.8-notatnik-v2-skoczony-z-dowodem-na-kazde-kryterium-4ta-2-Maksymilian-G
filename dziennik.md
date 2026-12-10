@@ -17,6 +17,11 @@
 - **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń).
 - **Status**: ZALICZONE (`T03: pola notatki`).
 
+### T04 — Układ okna głównego
+- **Polecenie**: Zbudowanie układu w `Notatnik/MainWindow.axaml` (lewa lista notatek, górny formularz z polskimi etykietami, dolny podgląd ze stanem pustym, pasek błędów) oraz podpięcie fokusu `TitleTextBox` w `Notatnik/MainWindow.axaml.cs`. *(Uwaga: zadanie zostało wygenerowane przez agenta na wyraźne polecenie użytkownika „wprowadz za mnie wszystko i push”, bez deklarowania wykonania ręcznego).*
+- **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń) oraz uruchomienie okna (`Started: True, Title: 'Notatnik-V2'`).
+- **Status**: ZALICZONE (`T04: układ okna`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)
