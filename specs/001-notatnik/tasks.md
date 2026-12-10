@@ -4,7 +4,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
 
 ---
 
-- [ ] **T01 — Szablon projektu**
+- [x] **T01 — Szablon projektu**
   - **Zakres pracy**: Utworzenie bazowej aplikacji Avalonia UI poleceniem `dotnet new avalonia.app -o Notatnik` oraz utworzenie pliku `.gitignore` wykluczającego katalogi `bin/`, `obj/` oraz pliki tymczasowe (`.tmp`, ustawienia IDE).
   - **Zamykane kryteria specyfikacji**: Podstawa technologiczna zgodna z Art. 6 Konstytucji (`Notatnik/Notatnik.csproj`, Avalonia UI, .NET, C#, `.axaml`).
   - **Gotowe, gdy**: `dotnet build` w katalogu `Notatnik` kończy się bez błędów, `git status` nie śledzi `bin/` ani `obj/`, a `dotnet run --project Notatnik` uruchamia puste okno aplikacji.
