@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Notatnik.Models;
@@ -18,8 +19,10 @@ public class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        SaveNoteCommand = new RelayCommand(ExecuteSaveStub, () => CanSave);
+        SaveNoteCommand = new RelayCommand(ExecuteSaveInMemory, () => CanSave);
     }
+
+    public event EventHandler? RequestTitleFocus;
 
     public ObservableCollection<Note> Notes { get; } = new();
 
@@ -32,6 +35,9 @@ public class MainViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(HasSelectedNote));
                 OnPropertyChanged(nameof(HasNoSelectedNote));
+                OnPropertyChanged(nameof(PreviewTitle));
+                OnPropertyChanged(nameof(PreviewDate));
+                OnPropertyChanged(nameof(PreviewContent));
             }
         }
     }
@@ -40,12 +46,21 @@ public class MainViewModel : ViewModelBase
 
     public bool HasNoSelectedNote => SelectedNote is null;
 
+    public string PreviewTitle => SelectedNote?.Title ?? string.Empty;
+
+    public string PreviewDate => SelectedNote?.FormattedDate ?? string.Empty;
+
+    public string PreviewContent => SelectedNote?.Content ?? string.Empty;
+
+    public string PreviewPlaceholder => EmptyPreviewMessage;
+
     public string NewNoteTitle
     {
         get => _newNoteTitle;
         set
         {
-            if (SetProperty(ref _newNoteTitle, value))
+            var normalized = value ?? string.Empty;
+            if (SetProperty(ref _newNoteTitle, normalized))
             {
                 OnPropertyChanged(nameof(CanSave));
                 ((RelayCommand)SaveNoteCommand).RaiseCanExecuteChanged();
@@ -56,7 +71,7 @@ public class MainViewModel : ViewModelBase
     public string NewNoteContent
     {
         get => _newNoteContent;
-        set => SetProperty(ref _newNoteContent, value);
+        set => SetProperty(ref _newNoteContent, value ?? string.Empty);
     }
 
     public string? ErrorMessage
@@ -77,8 +92,42 @@ public class MainViewModel : ViewModelBase
 
     public ICommand SaveNoteCommand { get; }
 
-    private void ExecuteSaveStub()
+    protected static string SanitizeTitle(string rawTitle)
     {
-        // Pełna logika zapisu zostanie podpięta w zadaniach T03 i T05.
+        return rawTitle
+            .Replace("\r\n", " ")
+            .Replace('\r', ' ')
+            .Replace('\n', ' ')
+            .Trim();
+    }
+
+    protected Note BuildDraftNote()
+    {
+        return new Note
+        {
+            Title = SanitizeTitle(NewNoteTitle),
+            Content = NewNoteContent,
+            CreatedAt = DateTime.Now
+        };
+    }
+
+    protected void CompleteSuccessfulSave(Note note)
+    {
+        Notes.Insert(0, note);
+        ErrorMessage = null;
+        NewNoteTitle = string.Empty;
+        NewNoteContent = string.Empty;
+        RequestTitleFocus?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ExecuteSaveInMemory()
+    {
+        if (!CanSave)
+        {
+            return;
+        }
+
+        // Tymczasowe dodanie w pamięci; zapis atomowy na dysk zostanie podpięty w T05.
+        CompleteSuccessfulSave(BuildDraftNote());
     }
 }

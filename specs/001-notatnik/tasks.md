@@ -16,7 +16,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: `dotnet build` kompiluje projekt z zerem błędów i zerem ostrzeżeń, a okno aplikacji uruchamia się z podpiętym `MainViewModel`.
   - **Proponowany commit**: `T02: struktura interfejsu`
 
-- [ ] **T03 — Pola notatki, podgląd i ochrona szkicu w ViewModelu**
+- [x] **T03 — Pola notatki, podgląd i ochrona szkicu w ViewModelu**
   - **Zakres pracy**: Rozbudowa `Notatnik/ViewModels/MainViewModel.cs` o pełną obsługę właściwości `NewNoteTitle`, `NewNoteContent`, kolekcji `Notes`, wybranej notatki `SelectedNote`, czystego tekstu podglądu ze stanem pustym (*„Wybierz notatkę z listy, aby wyświetlić jej treść”*), sygnału powrotu fokusu do pola tytułu po zapisie oraz pełną izolację szkicu w formularzu podczas zmiany zaznaczenia na liście.
   - **Zamykane kryteria specyfikacji**: Część logiczna K1 (polskie znaki w modelu/VM), K2 (cykl formularza i powrót fokusu) oraz K6 (podgląd wybranej notatki bez naruszania szkicu).
   - **Gotowe, gdy**: Projekt kompiluje się bez ostrzeżeń, zmiana `SelectedNote` aktualizuje wyłącznie stan podglądu (nie zmienia `NewNoteTitle` ani `NewNoteContent`), a brak selekcji prezentuje wymagany komunikat zachęty.

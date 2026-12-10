@@ -12,6 +12,11 @@
 - **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń) oraz uruchomienie okna (`Started: True, Title: 'Notatnik'`).
 - **Status**: ZALICZONE (`T02: struktura interfejsu`).
 
+### T03 — Pola notatki, podgląd i ochrona szkicu w ViewModelu
+- **Polecenie**: Rozbudowa `Notatnik/ViewModels/MainViewModel.cs` o właściwości podglądu (`PreviewTitle`, `PreviewDate`, `PreviewContent`, `PreviewPlaceholder`), powrót fokusu `RequestTitleFocus`, normalizację pól i izolację szkicu od zmiany `SelectedNote`.
+- **Sprawdzenie**: `dotnet build Notatnik/Notatnik.csproj` (0 błędów, 0 ostrzeżeń).
+- **Status**: ZALICZONE (`T03: pola notatki`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)
