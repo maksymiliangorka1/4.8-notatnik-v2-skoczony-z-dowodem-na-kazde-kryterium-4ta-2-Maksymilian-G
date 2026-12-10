@@ -1,103 +1,90 @@
-# Plan implementacji: Notatnik (wersja 001)
+# Plan realizacji: Notatnik (wersja 001)
 
-## 1. Dokumenty wejściowe
+## 1. Cel realizacji
 
-Plan został opracowany na podstawie następujących dokumentów projektowych:
-1. `konstytucja.md` – nadrzędne, nienegocjowalne reguły architektoniczne projektu Notatnik-V2.
-2. `decyzje/0001-format-pliku-notatek.md` – decyzja architektoniczna (ADR) ustanawiająca format Markdown (`.md`) z kodowaniem UTF-8 i strukturą nagłówków.
-3. `specs/001-notatnik/spec.md` – specyfikacja funkcjonalna definiująca zakres modułu, interakcje użytkownika oraz kryteria akceptacji (zaktualizowana po przeglądzie Pierwszego Czytelnika).
+Celem realizacji jest stworzenie desktopowej aplikacji **Notatnik-V2** w technologii C#, .NET i Avalonia UI, w pełni zgodnej z `konstytucja.md` oraz zatwierdzoną specyfikacją `specs/001-notatnik/spec.md` (wraz z decyzjami `decyzje/0001-format-pliku-notatek.md` i `decyzje/0002-rozstrzygniecie-kwestii-otwartych.md`).
 
----
-
-## 2. Sprawdzenie zgodności z Konstytucją projektu
-
-Przed rozpoczęciem prac weryfikujemy projektowane rozwiązania techniczne względem każdego z 7 artykułów Konstytucji:
-
-| Artykuł Konstytucji | Wymóg konstytucyjny | Zgodność w planie technicznym | Status |
-| :--- | :--- | :--- | :---: |
-| **Art. 1: Architektura jednoosobowa i lokalna** | Wyłącznie jedna osoba na jednym komputerze, brak multi-tenant, logowania, ról i synchronizacji. | Brak modułów uwierzytelniania, brak bazy użytkowników, brak komunikacji międzyprocesowej czy sieciowej. Całość działa w pojedynczym procesie desktopowym. | **Zgodny** |
-| **Art. 2: Pełna suwerenność i lokalność danych** | Dane nie opuszczają dysku lokalnego użytkownika. | Zapis danych do pojedynczego pliku tekstowego na dysku lokalnym; brak połączeń zewnętrznych. | **Zgodny** |
-| **Art. 3: Całkowity brak łączności sieciowej** | Aplikacja offline-first, brak telemetrii, analityki, bibliotek HTTP i usług chmurowych. | Projekt nie zawiera referencji do bibliotek sieciowych ani pakietów analitycznych. Całkowity brak wywołań sieciowych w kodzie. | **Zgodny** |
-| **Art. 4: Otwarty i czytelny format zapisu** | Czysty tekst czytelny dla człowieka, otwieralny w dowolnym edytorze bez bazy binarnej. | Plik `notatki.md` w formacie Markdown z czytelnymi nagłówkami `## YYYY-MM-DD HH:mm — Tytuł` i czystym tekstem. Brak baz SQLite/plików binarnych. | **Zgodny** |
-| **Art. 5: Język polski i obsługa polskich znaków** | Natywne wsparcie dla polskich znaków w UTF-8, interfejs i komunikaty w języku polskim. | Wszystkie strumienie I/O operują na `System.Text.Encoding.UTF8`. Wszystkie teksty w plikach XAML oraz komunikaty wyjątków/błędów są zdefiniowane po polsku. | **Zgodny** |
-| **Art. 6: Oficjalny stos technologiczny** | Avalonia UI, .NET, C#, widoki XAML (.axaml). | Implementacja oparta na środowisku .NET 8 / 9, frameworku Avalonia UI w języku C# z deklaracją widoków w plikach `.axaml`. | **Zgodny** |
-| **Art. 7: Nadrzędność konstytucji** | Brak zaprzeczeń regułom konstytucji w specyfikacji, planie i kodzie. | Plan w całości respektuje wszystkie powyższe założenia, nie wprowadzając żadnych kompromisów naruszających konstytucję. | **Zgodny** |
+Program ma umożliwiać pojedynczemu użytkownikowi na lokalnym komputerze szybkie tworzenie, bezpieczne zapisywanie do pliku `notatki.md` (Markdown UTF-8), przeglądanie od najnowszej oraz podglądanie notatek z zachowaniem pełnej obsługi polskich znaków, ochrony szkicu formularza, walidacji pustego tytułu, bezpiecznej obsługi braku pliku i błędów zapisu oraz startem poniżej 2 sekund.
 
 ---
 
-## 3. Wymagane pliki i struktura projektu
+## 2. Lista wszystkich plików, które zostaną utworzone
 
-Projekt zostanie zorganizowany w oparciu o architekturę MVVM (Model-View-ViewModel) ze ścisłą separacją warstwy prezentacji, logiki biznesowej i dostępu do danych:
+### Pliki konfiguracji i dokumentacji weryfikacyjnej
+- `.gitignore` — wykluczenie katalogów kompilacji (`bin/`, `obj/`), artefaktów IDE oraz plików tymczasowych (`.tmp`).
+- `dziennik.md` — dziennik weryfikacji każdego kryterium akceptacji (K1–K7), opisu problemu specyfikacji oraz niezależnego przeglądu.
 
-```text
-src/
-└── NotatnikV2/
-    ├── NotatnikV2.csproj                # Plik projektu .NET / Avalonia UI
-    ├── Program.cs                       # Punkt wejścia aplikacji (inicjalizacja Avalonia)
-    ├── App.axaml                        # Deklaracja stylów i zasobów aplikacji XAML
-    ├── App.axaml.cs                     # Inicjalizacja kontekstu aplikacji i okna głównego
-    ├── Models/
-    │   └── Note.cs                      # Model pojedynczej notatki (Title, Content, CreatedAt)
-    ├── Services/
-    │   ├── INoteStorageService.cs       # Interfejs serwisu zapisu i odczytu notatek
-    │   └── MarkdownNoteStorageService.cs# Implementacja I/O pliku Markdown w UTF-8 z bezpiecznym zapisem atomowym
-    ├── ViewModels/
-    │   ├── ViewModelBase.cs             # Klasa bazowa INotifyPropertyChanged
-    │   └── MainViewModel.cs             # Główny ViewModel: kolekcja notatek, walidacja, cykl formularza
-    └── Views/
-        ├── MainWindow.axaml             # Deklaracja widoku UI: lewy panel listy, formularz, podgląd ze stanem pustym
-        └── MainWindow.axaml.cs          # Code-behind okna głównego
-```
+### Pliki aplikacji (`Notatnik/`)
+- `Notatnik/Notatnik.csproj` — plik projektu .NET / Avalonia UI (utworzony przez `dotnet new avalonia.app -o Notatnik`).
+- `Notatnik/Program.cs` — punkt wejścia aplikacji i konfiguracja uruchomienia Avalonia.
+- `Notatnik/App.axaml` — definicja zasobów i stylu aplikacji.
+- `Notatnik/App.axaml.cs` — inicjalizacja okna głównego oraz wstrzyknięcie `MainViewModel` z serwisem zapisu.
+- `Notatnik/app.manifest` — manifest aplikacji Windows wygenerowany przez szablon Avalonia.
+- `Notatnik/Models/Note.cs` — model notatki (`Title`, `Content`, `CreatedAt`) oraz formatowanie nagłówka `## YYYY-MM-DD HH:mm — Tytuł`.
+- `Notatnik/Services/INoteStorageService.cs` — interfejs odczytu i zapisu notatek.
+- `Notatnik/Services/MarkdownNoteStorageService.cs` — implementacja odczytu i bezpiecznego zapisu atomowego pliku `notatki.md` w kodowaniu UTF-8.
+- `Notatnik/ViewModels/ViewModelBase.cs` — bazowa klasa implementująca `INotifyPropertyChanged`.
+- `Notatnik/ViewModels/MainViewModel.cs` — logika listy notatek (od najnowszej), formularza nowej notatki, walidacji tytułu, podglądu ze stanem pustym i obsługi błędów I/O po polsku.
+- `Notatnik/MainWindow.axaml` — układ okna głównego (lewy panel listy, górny prawy formularz, dolny prawy podgląd, pasek błędu).
+- `Notatnik/MainWindow.axaml.cs` — obsługa okna głównego oraz przenoszenia fokusu do pola tytułu po udanym zapisie.
 
----
-
-## 4. Kolejność implementacji
-
-Prace programistyczne zostaną przeprowadzone w pięciu kolejnych fazach:
-
-### Faza 1: Inicjalizacja szkieletu projektu i konfiguracja środowiska
-1. Utworzenie projektu aplikacji Avalonia UI z platformą docelową .NET.
-2. Konfiguracja zależności w pliku `NotatnikV2.csproj`.
-3. Przygotowanie podstawowych plików startowych `Program.cs`, `App.axaml`, `App.axaml.cs`.
-
-### Faza 2: Model danych i serwis bezpiecznego zapisu (I/O)
-1. Utworzenie klasy modelu `Note.cs` (właściwości: `Title`, `Content`, `CreatedAt`).
-2. Implementacja parsera Markdown w `MarkdownNoteStorageService.cs`:
-   - Zapewnienie kodowania `Encoding.UTF8`.
-   - Odczyt i parsowanie ustandaryzowanego nagłówka `## YYYY-MM-DD HH:mm — Tytuł`.
-   - Ochrona parsera przed rozbijaniem wpisów w przypadku wystąpienia znaczników Markdown w treści notatki.
-3. Implementacja bezpiecznego zapisu atomowego:
-   - Zapis nowej notatki do pliku tymczasowego (`notatki.md.tmp`).
-   - Atomowa podmiana lub bezpieczne dopisanie z zachowaniem integralności pliku bazy w razie przerwania zasilania lub błędu dyskowego.
-
-### Faza 3: Warstwa ViewModel i logika biznesowa (MVVM)
-1. Implementacja `ViewModelBase.cs` ze wsparciem dla powiadomień o zmianie właściwości (`INotifyPropertyChanged`).
-2. Implementacja `MainViewModel.cs`:
-   - Kolekcja notatek typu `ObservableCollection<Note>` posortowana malejąco po dacie utworzenia.
-   - Właściwości wejściowe dla formularza: `NewNoteTitle`, `NewNoteContent`.
-   - Logika walidacji pustego tytułu (`CanSave` – aktywny tylko wtedy, gdy `!string.IsNullOrWhiteSpace(NewNoteTitle)`).
-   - Komenda zapisu notatki (`SaveNoteCommand`) z natychmiastowym dodaniem do kolekcji na pozycję 0, wyczyszczeniem pól formularza i zresetowaniem `CanSave`.
-   - Właściwość wybranej notatki (`SelectedNote`) aktualizująca panel podglądu z obsługą stanu pustego (gdy brak selekcji).
-
-### Faza 4: Interfejs użytkownika w XAML (Avalonia UI)
-1. Przygotowanie responsywnego układu okna w `MainWindow.axaml`:
-   - Lewy panel: Lista notatek (`ListBox`) z szablonem prezentującym tytuł pogrubioną czcionką oraz datę utworzenia.
-   - Prawy panel górny: Niezależny formularz tworzenia nowej notatki (pole tytułu `TextBox`, pole treści `TextBox` z zawijaniem wierszy, przycisk `Button` powiązany z komendą zapisu i walidacją).
-   - Prawy panel dolny: Panel podglądu wybranej notatki (`SelectedNote`) z komunikatem zachęty, gdy żadna notatka nie jest zaznaczona.
-2. Ustawienie wszystkich etykiet, nagłówków i tekstów interfejsu w języku polskim.
-
-### Faza 5: Integracja, obsługa błędów i weryfikacja kryteriów
-1. Obsługa wyjątków I/O (`IOException`, `UnauthorizedAccessException`) z prezentacją czytelnych komunikatów w języku polskim w dedykowanym pasku informacyjnym okna.
-2. Sprawdzenie czasu uruchomienia aplikacji (optymalizacja ładowania wstępnego, cel: < 2 sekundy).
-3. Wykonanie manualnych testów weryfikacyjnych dla 5 obowiązkowych kryteriów akceptacji.
+### Pliki testów weryfikacyjnych (`Notatnik.Tests/`)
+- `Notatnik.Tests/Notatnik.Tests.csproj` — projekt testowy xUnit do automatycznej weryfikacji logiki odczytu, zapisu, sortowania i walidacji.
+- `Notatnik.Tests/NoteStorageAndViewModelTests.cs` — testy sprawdzające scenariusze kryteriów K1–K7.
 
 ---
 
-## 5. Elementy pozostające poza zakresem (Out of Scope)
+## 3. Kolejność wykonywania prac
 
-W wersji 001 następujące elementy i technologie pozostają bezwzględnie poza zakresem prac:
-1. **Wyszukiwarka i zaawansowane filtrowanie**: Świadomie odłożone do kolejnej wersji w celu terminowej realizacji zadania (zgodnie z ADR 0001).
-2. **Edycja i usuwanie wpisów z poziomu GUI**: W wersji 001 modyfikacja i usuwanie notatek odbywa się bezpośrednio w pliku `.md` w zewnętrznym edytorze tekstu.
-3. **Silniki baz danych (SQLite, LiteDB, SQL Server)**: Odrzucone ze względu na niezgodność z Art. 4 Konstytucji (wymóg czystego tekstu).
-4. **Moduły sieciowe i chmurowe**: Zabronione na mocy Art. 2 i 3 Konstytucji.
-5. **Renderowanie skomplikowanego HTML/WYSIWYG**: Podgląd bazuje na czytelnym tekście Markdown bez zewnętrznych silników przeglądarkowych.
+Prace zostaną zrealizowane w ściśle określonej kolejności etapów (jedno zadanie = jeden commit):
+
+1. **Szablon aplikacji (T01)** — utworzenie projektu Avalonia UI (`dotnet new avalonia.app -o Notatnik`) i `.gitignore`, weryfikacja pustego okna przez `dotnet run`.
+2. **Model danych i szkielet ViewModelu (T02)** — definicja `Note` oraz bazowego `MainViewModel` i podpięcie kontekstu danych w `App.axaml.cs`.
+3. **Logika wprowadzania tytułu, treści i ochrony szkicu (T03)** — uzupełnienie właściwości formularza, wyczyszczenia po zapisie, powrotu fokusu oraz podglądu ze stanem pustym.
+4. **Układ okna głównego (T04 — zmiana ręczna użytkownika)** — zbudowanie kompletnego widoku `MainWindow.axaml` z polskimi etykietami i wiązaniami do `MainViewModel`.
+5. **Bezpieczny zapis notatek (T05)** — wdrożenie `INoteStorageService` i `MarkdownNoteStorageService` z zapisem atomowym UTF-8 do `notatki.md` (nowa notatka na początku pliku i na początku listy).
+6. **Odczyt i wyświetlanie notatek po restarcie (T06)** — implementacja odpornego parsera `notatki.md` (rozpoznawanie wyłącznie nagłówków `## YYYY-MM-DD HH:mm — Tytuł`, ochrona `## ` w treści, kolejność od najnowszej nawet w tej samej minucie) i ładowanie przy starcie.
+7. **Walidacja pustego tytułu, brak pliku i błędy I/O (T07)** — blokada zapisu przy pustym/białym tytule, czysty start przy braku pliku `notatki.md` oraz przechwytywanie błędów dyskowych z komunikatem po polsku.
+8. **Końcowa weryfikacja i testy (T08)** — dodanie testów automatycznych `Notatnik.Tests`, wykonanie pełnych prób manualnych na uruchomionej aplikacji oraz uzupełnienie `dziennik.md`.
+
+---
+
+## 4. Zadania programistyczne i zamykane kryteria akceptacji
+
+| Zadanie | Zakres programistyczny | Zamykane kryteria ze `spec.md` | Sposób sprawdzenia rezultatu |
+| :--- | :--- | :--- | :--- |
+| **T01** | Szablon `Notatnik` (`dotnet new avalonia.app -o Notatnik`) + `.gitignore` (`bin/`, `obj/`). | Podstawa techniczna (Konstytucja Art. 6) | `dotnet build` bez błędów i uruchomienie pustego okna przez `dotnet run --project Notatnik`. |
+| **T02** | Model `Note.cs`, `ViewModelBase.cs`, szkielet `MainViewModel.cs`, podłączenie `DataContext` w `App.axaml.cs`. | Podstawa struktury pod K1, K2, K5, K6 | `dotnet build` bez błędów i ostrzeżeń; poprawne formatowanie nagłówka `## YYYY-MM-DD HH:mm — Tytuł`. |
+| **T03** | Pola tytułu i treści, obsługa zaznaczenia notatki niezależnie od szkicu, stan pusty podglądu, sygnał powrotu fokusu. | Część K1, K2, K6 (formularz i ochrona szkicu) | Kompilacja oraz weryfikacja, że zmiana `SelectedNote` nie modyfikuje `NewNoteTitle` ani `NewNoteContent`. |
+| **T04** | Ręczne utworzenie układu okna w `MainWindow.axaml` (lewa lista, prawy formularz, prawy podgląd, pasek błędów, polskie teksty). | Warstwa UI dla K1, K2, K4, K6 i Art. 5 | Kompilacja XAML, uruchomienie okna przez `dotnet run` i inspekcja obecności wszystkich kontrolek i polskich etykiet. |
+| **T05** | `INoteStorageService` i zapis atomowy UTF-8 w `MarkdownNoteStorageService` (plik `.tmp` + podmiana, nowy wpis na początku), zapis w `MainViewModel`. | K1 (zapis UTF-8), K2 (lista na górze i czyszczenie pól), K3 (bezpieczeństwo zapisu) | Zapis notatki z poziomu aplikacji, sprawdzenie treści i kodowania UTF-8 pliku `notatki.md` oraz pozycji na liście. |
+| **T06** | Odczyt `notatki.md` przy starcie, odporny parser nagłówków (ochrona `## ` w treści), kolejność od najnowszej także w tej samej minucie. | K1 (odczyt UTF-8), K5 (ponowne uruchomienie < 2 s), K6 (podgląd treści) | Zamknięcie i ponowne uruchomienie aplikacji, pomiar czasu startu, weryfikacja kolejności i treści wielolinijkowych z `## `. |
+| **T07** | Walidacja `CanSave` (blokada pustego tytułu i samych spacji), czysty start bez pliku `notatki.md`, polskie komunikaty błędów I/O (ReadOnly). | K3 (błąd zapisu bez awarii), K4 (blokada pustej notatki), K7 (brak pliku) | Próba zapisu przy pustym tytule i samych spacjach, uruchomienie bez `notatki.md`, test zapisu przy atrybucie ReadOnly. |
+| **T08** | Projekt testowy `Notatnik.Tests` + kompleksowa weryfikacja manualna K1–K7 i uzupełnienie `dziennik.md`. | Pełne domknięcie K1–K7 | `dotnet test`, `dotnet build`, `dotnet run`, weryfikacja wszystkich scenariuszy z ETAPU 8 oraz zapis dowodów w `dziennik.md`. |
+
+---
+
+## 5. Elementy pozostające poza zakresem
+
+Zgodnie z punktem 4 `spec.md` oraz ADR 0002 w wersji 001 celowo nie realizuje się:
+- połączeń sieciowych, synchronizacji, chmury, telemetrii ani kont użytkowników,
+- wyszukiwania i filtrowania notatek,
+- edycji oraz usuwania zapisanych notatek z poziomu interfejsu aplikacji,
+- załączników, obrazów ani baz danych binarnych (SQLite itp.),
+- renderowania Markdown jako HTML/WYSIWYG w panelu podglądu,
+- automatycznego przeładowywania pliku po zmianach z zewnętrznego edytora w tle,
+- dodatkowych globalnych skrótów klawiszowych (np. `Ctrl+S`) ani limitu długości tytułu.
+
+---
+
+## 6. Kontrola zgodności z konstytucją projektu
+
+| Zasada z `konstytucja.md` | Sposób spełnienia w planie | Zgodność |
+| :--- | :--- | :---: |
+| **1. Architektura jednoosobowa i lokalna** | Brak kont, logowania, ról i wielodostępu; pojedyncza aplikacja desktopowa. | Zgodny |
+| **2. Pełna suwerenność i lokalność danych** | Wszystkie notatki przechowywane wyłącznie w lokalnym pliku `notatki.md` w katalogu roboczym. | Zgodny |
+| **3. Całkowity brak łączności sieciowej** | Brak wywołań sieciowych, HTTP, telemetrii i usług zewnętrznych. | Zgodny |
+| **4. Otwarty i czytelny format zapisu** | Czysty plik Markdown `notatki.md` edytowalny w dowolnym edytorze tekstu. | Zgodny |
+| **5. Język polski i obsługa polskich znaków** | Cały interfejs i komunikaty błędów po polsku; jawne użycie `Encoding.UTF8` bez BOM/zniekształceń. | Zgodny |
+| **6. Oficjalny stos technologiczny** | .NET, C#, Avalonia UI i deklaratywne widoki `.axaml`. | Zgodny |
+| **7. Nadrzędność konstytucji** | Plan nie wprowadza żadnych odstępstw ani funkcji sprzecznych z konstytucją lub `spec.md`. | Zgodny |
