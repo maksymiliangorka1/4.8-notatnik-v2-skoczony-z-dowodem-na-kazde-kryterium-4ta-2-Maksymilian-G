@@ -1,59 +1,53 @@
 # Zadania implementacyjne: Notatnik (wersja 001)
 
-Dokument zawiera precyzyjną, dekomponowaną listę zadań do wykonania w procesie implementacji Notatnika-V2 w wersji 001. Każde zadanie jest zdefiniowane w sposób atomowy (jedno zadanie = jeden logiczny commit) i posiada bezwzględnie weryfikowalny warunek ukończenia.
+Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/001-notatnik/spec.md` zgodnie z `specs/001-notatnik/plan.md`. Obowiązuje zasada: **jedno zadanie = jeden commit**, a odhaczenie zadania następuje wyłącznie po pozytywnym przejściu sprawdzenia warunku „Gotowe, gdy”.
 
 ---
 
-### T01: Inicjalizacja projektu bazowego Avalonia UI w .NET
-- **Opis**: Utworzenie struktury projektu desktopowego w środowisku .NET przy użyciu szablonu Avalonia UI, z konfiguracją pliku projektu oraz podstawowych plików startowych.
-- **Gotowe, gdy**: W katalogu `src/NotatnikV2/` znajdują się pliki `NotatnikV2.csproj`, `Program.cs`, `App.axaml` oraz `App.axaml.cs`, a polecenie `dotnet build` wykonane w tym katalogu kończy się kodem wyjścia 0 z zerem błędów kompilacji.
-- **Sugerowany opis commitu**: `feat(init): inicjalizacja projektu Avalonia UI dla Notatnika-V2`
+- [ ] **T01 — Szablon projektu**
+  - **Zakres pracy**: Utworzenie bazowej aplikacji Avalonia UI poleceniem `dotnet new avalonia.app -o Notatnik` oraz utworzenie pliku `.gitignore` wykluczającego katalogi `bin/`, `obj/` oraz pliki tymczasowe (`.tmp`, ustawienia IDE).
+  - **Zamykane kryteria specyfikacji**: Podstawa technologiczna zgodna z Art. 6 Konstytucji (`Notatnik/Notatnik.csproj`, Avalonia UI, .NET, C#, `.axaml`).
+  - **Gotowe, gdy**: `dotnet build` w katalogu `Notatnik` kończy się bez błędów, `git status` nie śledzi `bin/` ani `obj/`, a `dotnet run --project Notatnik` uruchamia puste okno aplikacji.
+  - **Proponowany commit**: `T01: szablon`
 
----
+- [ ] **T02 — Model notatki i struktura ViewModelu**
+  - **Zakres pracy**: Utworzenie modelu `Notatnik/Models/Note.cs` (`Title`, `Content`, `CreatedAt` oraz formatowanie nagłówka `## YYYY-MM-DD HH:mm — Tytuł`), klasy bazowej `Notatnik/ViewModels/ViewModelBase.cs` (`INotifyPropertyChanged`), szkieletu `Notatnik/ViewModels/MainViewModel.cs` z polskimi tekstami interfejsu oraz podpięcie `MainViewModel` jako `DataContext` okna w `Notatnik/App.axaml.cs`.
+  - **Zamykane kryteria specyfikacji**: Podstawa danych oraz etykiet pod K1, K2, K5, K6 (oraz Art. 5 Konstytucji).
+  - **Gotowe, gdy**: `dotnet build` kompiluje projekt z zerem błędów i zerem ostrzeżeń, a okno aplikacji uruchamia się z podpiętym `MainViewModel`.
+  - **Proponowany commit**: `T02: struktura interfejsu`
 
-### T02: Implementacja modelu danych notatki (Note)
-- **Opis**: Utworzenie klasy `Note` reprezentującej pojedynczy wpis notatki z właściwościami `Title` (string), `Content` (string) oraz `CreatedAt` (DateTime), wraz z metodą formatującą nagłówek zgodnie ze standardem `## YYYY-MM-DD HH:mm — Tytuł`.
-- **Gotowe, gdy**: Istnieje plik `src/NotatnikV2/Models/Note.cs` zawierający klasę `Note` z polami `Title`, `Content`, `CreatedAt` oraz funkcją formatowania nagłówka; kod kompiluje się bez ostrzeżeń.
-- **Sugerowany opis commitu**: `feat(model): implementacja klasy modelu Note`
+- [ ] **T03 — Pola notatki, podgląd i ochrona szkicu w ViewModelu**
+  - **Zakres pracy**: Rozbudowa `Notatnik/ViewModels/MainViewModel.cs` o pełną obsługę właściwości `NewNoteTitle`, `NewNoteContent`, kolekcji `Notes`, wybranej notatki `SelectedNote`, czystego tekstu podglądu ze stanem pustym (*„Wybierz notatkę z listy, aby wyświetlić jej treść”*), sygnału powrotu fokusu do pola tytułu po zapisie oraz pełną izolację szkicu w formularzu podczas zmiany zaznaczenia na liście.
+  - **Zamykane kryteria specyfikacji**: Część logiczna K1 (polskie znaki w modelu/VM), K2 (cykl formularza i powrót fokusu) oraz K6 (podgląd wybranej notatki bez naruszania szkicu).
+  - **Gotowe, gdy**: Projekt kompiluje się bez ostrzeżeń, zmiana `SelectedNote` aktualizuje wyłącznie stan podglądu (nie zmienia `NewNoteTitle` ani `NewNoteContent`), a brak selekcji prezentuje wymagany komunikat zachęty.
+  - **Proponowany commit**: `T03: pola notatki`
 
----
+- [ ] **T04 — Układ okna głównego (zmiana ręczna)**
+  - **Zakres pracy**: Zaprojektowanie i wpisanie przez użytkownika układu w `Notatnik/MainWindow.axaml` (oraz podpięcie fokusu pola tytułu w `Notatnik/MainWindow.axaml.cs`): lewy panel listy notatek (`Lista notatek`, `ListBox` pokazujący tytuł i datę `YYYY-MM-DD HH:mm`), prawy panel górny z formularzem (`Tytuł`, jednowierszowy `TextBox`, `Treść`, wielowierszowy `TextBox` z zawijaniem i `AcceptsReturn="True"`, przycisk `Zapisz notatkę`), prawy panel dolny z podglądem czystego tekstu oraz komunikatem stanu pustego, a także pasek błędów wyświetlający komunikaty po polsku.
+  - **Zamykane kryteria specyfikacji**: Warstwa prezentacji dla K1, K2, K4, K6 i Art. 5 Konstytucji.
+  - **Gotowe, gdy**: `dotnet build` i `dotnet run --project Notatnik` otwierają okno z widocznymi wszystkimi trzema panelami, polskimi etykietami oraz działającymi wiązaniami do `MainViewModel`.
+  - **Proponowany commit**: `T04: układ okna`
 
-### T03: Implementacja serwisu I/O z kodowaniem UTF-8 i parsowaniem Markdown
-- **Opis**: Stworzenie interfejsu `INoteStorageService` oraz implementacji `MarkdownNoteStorageService` odczytującej i parsującej plik `notatki.md` przy wymuszonym kodowaniu UTF-8 bez użycia zewnętrznych baz danych.
-- **Gotowe, gdy**: Klasa `MarkdownNoteStorageService` implementuje metodę `ReadAllNotesAsync()`, która poprawnie wczytuje notatki z pliku UTF-8 z polskimi znakami i poprawnie rozdziela nagłówki od treści notatki, a test odczytu pliku z polskimi znakami zwraca wierny ciąg znaków.
-- **Sugerowany opis commitu**: `feat(storage): implementacja odczytu notatek w formacie Markdown UTF-8`
+- [ ] **T05 — Bezpieczny zapis notatek do pliku `notatki.md`**
+  - **Zakres pracy**: Utworzenie `Notatnik/Services/INoteStorageService.cs` oraz `Notatnik/Services/MarkdownNoteStorageService.cs` z bezpiecznym zapisem atomowym w UTF-8 do pliku `notatki.md` w bieżącym katalogu roboczym (zapis przez plik tymczasowy `.tmp` i bezpieczna podmiana, umieszczanie nowej notatki na początku pliku `## YYYY-MM-DD HH:mm — Tytuł`, ochrona istniejących wpisów), oraz podpięcie zapisu do `SaveNoteCommand` w `MainViewModel` (natychmiastowe wstawienie na indeks 0 listy i wyczyszczenie formularza).
+  - **Zamykane kryteria specyfikacji**: K1 (zapis polskich znaków w UTF-8), K2 (natychmiastowa aktualizacja na górze listy i czyszczenie formularza), K3 (ochrona przed uszkodzeniem dotychczasowych notatek).
+  - **Gotowe, gdy**: Zapisanie notatki przez aplikację tworzy/aktualizuje `notatki.md` w UTF-8 z nowym wpisem na samej górze w wymaganym formacie, poprzednie notatki pozostają nienaruszone, a formularz się czyści.
+  - **Proponowany commit**: `T05: zapis notatek`
 
----
+- [ ] **T06 — Odczyt notatek z pliku `notatki.md` i start po ponownym uruchomieniu**
+  - **Zakres pracy**: Implementacja metody odczytu w `MarkdownNoteStorageService` parsującej `notatki.md` w UTF-8 według dokładnego wzorca nagłówka `## YYYY-MM-DD HH:mm — Tytuł` (odporność na `## ` użyte wewnątrz treści notatki, zachowanie kolejności od najnowszej także w obrębie tej samej minuty) oraz automatyczne ładowanie listy przy starcie `MainViewModel` / okna głównego.
+  - **Zamykane kryteria specyfikacji**: K1 (odczyt polskich znaków UTF-8), K5 (odczyt wszystkich notatek po ponownym uruchomieniu w kolejności od najnowszej, czas startu < 2 s), K6 (wierny podgląd wczytanych notatek).
+  - **Gotowe, gdy**: Po dodaniu kilku notatek (w tym z `## ` w treści i polskimi znakami), zamknięciu i ponownym uruchomieniu aplikacji okno otwiera się w < 2 s, a wszystkie notatki wyświetlają się od najnowszej z nienaruszoną treścią.
+  - **Proponowany commit**: `T06: odczyt notatek`
 
-### T04: Implementacja mechanizmu bezpiecznego zapisu atomowego do pliku
-- **Opis**: Rozbudowa `MarkdownNoteStorageService` o metodę `SaveNoteAsync(Note note)` realizującą bezpieczny zapis (zapis do pliku tymczasowego `.tmp` i bezpieczna podmiana/dopisanie), chroniący przed uszkodzeniem pliku bazy w przypadku błędu dyskowego.
-- **Gotowe, gdy**: Próba zapisu notatki przy symulowanym braku uprawnień lub przerwaniu I/O nie powoduje usunięcia ani wyczyszczenia istniejącego pliku `notatki.md`, a poprawny zapis powiększa bazę o nową notatkę.
-- **Sugerowany opis commitu**: `feat(storage): implementacja bezpiecznego zapisu atomowego notatek`
+- [ ] **T07 — Walidacja pustego tytułu, brak pliku `notatki.md` i błędy I/O**
+  - **Zakres pracy**: Dopracowanie walidacji tytułu w `MainViewModel` (`CanSave` aktywne tylko dla `!string.IsNullOrWhiteSpace(NewNoteTitle)`, przycinanie końców linii w tytule przed zapisem nagłówka), czysta obsługa braku pliku `notatki.md` przy uruchomieniu (pusta lista, brak komunikatu błędu, utworzenie pliku przy pierwszym zapisie) oraz obsługa wyjątków I/O (`UnauthorizedAccessException`, `IOException`) wyświetlająca polski komunikat w pasku błędów bez przerywania działania programu.
+  - **Zamykane kryteria specyfikacji**: K3 (obsługa błędu zapisu np. plik Tylko do odczytu bez utraty danych i bez awarii), K4 (blokada zapisu przy pustym tytule lub samych białych znakach), K7 (czyste uruchomienie przy braku pliku `notatki.md`).
+  - **Gotowe, gdy**: Przy pustym tytule lub samych spacjach przycisk zapisu jest nieaktywny; usunięcie `notatki.md` nie powoduje błędu przy starcie; ustawienie atrybutu Tylko do odczytu na `notatki.md` powoduje wyświetlenie polskiego komunikatu błędu przy próbie zapisu bez zamknięcia aplikacji i bez uszkodzenia pliku.
+  - **Proponowany commit**: `T07: walidacja tytułu`
 
----
-
-### T05: Implementacja MainViewModel z sortowaniem, walidacją i cyklem formularza
-- **Opis**: Utworzenie klasy `MainViewModel` dziedziczącej po `ViewModelBase`, zarządzającej kolekcją `ObservableCollection<Note>` posortowaną od najnowszej, właściwościami formularza, logiką blokady zapisu przy pustym tytule oraz czyszczeniem formularza po zapisie.
-- **Gotowe, gdy**: Właściwość `CanSave` zwraca `false`, gdy pole tytułu jest puste lub zawiera same spacje, zwraca `true`, gdy tytuł zawiera co najmniej jeden niebiały znak; wywołanie zapisu wstawia nowy obiekt `Note` na indeks 0 kolekcji, czyści pola `NewNoteTitle` i `NewNoteContent` oraz resetuje `CanSave` do `false`.
-- **Sugerowany opis commitu**: `feat(viewmodel): implementacja MainViewModel z walidacją tytułu, sortowaniem i czyszczeniem pól`
-
----
-
-### T06: Budowa deklaratywnego widoku głównego w XAML (MainWindow.axaml)
-- **Opis**: Utworzenie widoku okna głównego w technologii Avalonia XAML zawierającego lewy panel z listą notatek (`ListBox`), prawy panel z formularzem dodawania (pola tytułu i treści, przycisk zapisu spięty z `CanSave`) oraz dolny obszar podglądu wybranej notatki z obsługą komunikatu zachęty (stan pusty).
-- **Gotowe, gdy**: Plik `MainWindow.axaml` kompiluje się, zawiera polskie etykiety kontrolek (`Tytuł`, `Treść`, `Zapisz notatkę`, `Lista notatek`, `Podgląd`, tekst stanu pustego), poprawnie binduje kontrolki do właściwości `MainViewModel`, a wybór pozycji na liście nie wpływa na tekst w polach formularza.
-- **Sugerowany opis commitu**: `feat(ui): deklaracja interfejsu graficznego MainWindow w XAML ze stanami pustymi`
-
----
-
-### T07: Obsługa wyjątków operacji wejścia/wyjścia z polskimi komunikatami
-- **Opis**: Dodanie w ViewModelu i widoku obsługi błędów operacji na plikach (np. `UnauthorizedAccessException`, `DirectoryNotFoundException`) wyświetlającej czytelne powiadomienie o błędzie w języku polskim w dedykowanym pasku informacyjnym zamiast nagłego zamknięcia programu.
-- **Gotowe, gdy**: W sytuacji błędu zapisu aplikacja nie rzuca nieobsłużonego wyjątku (nie zamyka się), lecz wyświetla w interfejsie zrozumiały dla użytkownika komunikat o treści wskazującej na problem z dostępem do dysku w języku polskim.
-- **Sugerowany opis commitu**: `feat(error-handling): polska obsługa błędów I/O w interfejsie użytkownika`
-
----
-
-### T08: Weryfikacja akceptacyjna i optymalizacja czasu startu programu
-- **Opis**: Przeprowadzenie pełnej procedury testowej sprawdzającej wszystkie kryteria akceptacji ze specyfikacji oraz pomiar czasu uruchomienia programu.
-- **Gotowe, gdy**: Czas od wywołania aplikacji do wyświetlenia okna wynosi poniżej 2,0 sekund, a wszystkie scenariusze akceptacyjne (polskie znaki, aktualność listy, bezpieczeństwo zapisu, blokada pustej notatki, trwałość po restarcie, podgląd z zachowaniem szkicu) zakończyły się wynikiem pozytywnym.
-- **Sugerowany opis commitu**: `test: pełna weryfikacja kryteriów akceptacji specyfikacji v001`
+- [ ] **T08 — Końcowa weryfikacja i dziennik dowodów**
+  - **Zakres pracy**: Utworzenie projektu testowego `Notatnik.Tests` weryfikującego automatycznie K1–K7, wykonanie pełnych testów końcowych aplikacji (`dotnet build`, `dotnet test`, `dotnet run` dla wszystkich scenariuszy z ETAPU 8) oraz uzupełnienie pełnego `dziennik.md` z dowodami dla każdego kryterium K1–K7, opisem problemu specyfikacji i wynikami niezależnego przeglądu.
+  - **Zamykane kryteria specyfikacji**: Pełne domknięcie i udokumentowanie dowodów dla K1, K2, K3, K4, K5, K6, K7.
+  - **Gotowe, gdy**: `dotnet build` i `dotnet test` przechodzą w 100% bez błędów, wszystkie próby uruchomionej aplikacji zakończyły się wynikiem pozytywnym, a `dziennik.md` zawiera kompletne wpisy dowodowe dla każdego kryterium.
+  - **Proponowany commit**: `T08: końcowa weryfikacja`
