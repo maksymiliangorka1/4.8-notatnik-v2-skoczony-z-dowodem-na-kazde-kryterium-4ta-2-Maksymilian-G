@@ -40,7 +40,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: Po dodaniu kilku notatek (w tym z `## ` w treści i polskimi znakami), zamknięciu i ponownym uruchomieniu aplikacji okno otwiera się w < 2 s, a wszystkie notatki wyświetlają się od najnowszej z nienaruszoną treścią.
   - **Proponowany commit**: `T06: odczyt notatek`
 
-- [ ] **T07 — Walidacja pustego tytułu, brak pliku `notatki.md` i błędy I/O**
+- [x] **T07 — Walidacja pustego tytułu, brak pliku `notatki.md` i błędy I/O**
   - **Zakres pracy**: Dopracowanie walidacji tytułu w `MainViewModel` (`CanSave` aktywne tylko dla `!string.IsNullOrWhiteSpace(NewNoteTitle)`, przycinanie końców linii w tytule przed zapisem nagłówka), czysta obsługa braku pliku `notatki.md` przy uruchomieniu (pusta lista, brak komunikatu błędu, utworzenie pliku przy pierwszym zapisie) oraz obsługa wyjątków I/O (`UnauthorizedAccessException`, `IOException`) wyświetlająca polski komunikat w pasku błędów bez przerywania działania programu.
   - **Zamykane kryteria specyfikacji**: K3 (obsługa błędu zapisu np. plik Tylko do odczytu bez utraty danych i bez awarii), K4 (blokada zapisu przy pustym tytule lub samych białych znakach), K7 (czyste uruchomienie przy braku pliku `notatki.md`).
   - **Gotowe, gdy**: Przy pustym tytule lub samych spacjach przycisk zapisu jest nieaktywny; usunięcie `notatki.md` nie powoduje błędu przy starcie; ustawienie atrybutu Tylko do odczytu na `notatki.md` powoduje wyświetlenie polskiego komunikatu błędu przy próbie zapisu bez zamknięcia aplikacji i bez uszkodzenia pliku.

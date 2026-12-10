@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Notatnik.Models;
@@ -110,9 +111,17 @@ public class MainViewModel : ViewModelBase
 
             ErrorMessage = null;
         }
+        catch (UnauthorizedAccessException)
+        {
+            ErrorMessage = "Brak uprawnień do odczytu pliku notatek.";
+        }
+        catch (IOException)
+        {
+            ErrorMessage = "Błąd wejścia/wyjścia podczas odczytu pliku notatek.";
+        }
         catch (Exception)
         {
-            ErrorMessage = "Nie udało się odczytać notatek z pliku.";
+            ErrorMessage = "Wystąpił nieoczekiwany błąd podczas odczytu notatek.";
         }
     }
 
@@ -132,9 +141,21 @@ public class MainViewModel : ViewModelBase
             await _storageService.SaveNoteAsync(note);
             CompleteSuccessfulSave(note);
         }
+        catch (UnauthorizedAccessException)
+        {
+            ErrorMessage = "Brak uprawnień do zapisu pliku notatek (plik może być tylko do odczytu).";
+        }
+        catch (DirectoryNotFoundException)
+        {
+            ErrorMessage = "Nie znaleziono katalogu docelowego pliku notatek.";
+        }
+        catch (IOException)
+        {
+            ErrorMessage = "Błąd wejścia/wyjścia podczas zapisu notatki na dysku.";
+        }
         catch (Exception)
         {
-            ErrorMessage = "Nie udało się zapisać notatki na dysku.";
+            ErrorMessage = "Wystąpił nieoczekiwany błąd podczas zapisu notatki.";
         }
         finally
         {

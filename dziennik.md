@@ -32,6 +32,11 @@
 - **Sprawdzenie**: Kompilacja `dotnet build` (0 błędów, 0 ostrzeżeń), test odczytu 3 notatek utworzonych w tej samej minucie z `## Podtytuł w treści` i polskimi znakami (`LoadedCount=3`, kolejność od najnowszej zachowana, treść nienaruszona) oraz pomiar startu okna (`StartupMs=1344 ms` < 2000 ms).
 - **Status**: ZALICZONE (`T06: odczyt notatek`).
 
+### T07 — Walidacja pustego tytułu, brak pliku `notatki.md` i błędy I/O
+- **Polecenie**: Dopracowanie obsługi braku pliku `notatki.md`, walidacji pustego/białego tytułu oraz szczegółowych polskich komunikatów dla `UnauthorizedAccessException`, `DirectoryNotFoundException` i `IOException` w `MainViewModel.cs` i `MarkdownNoteStorageService.cs`.
+- **Sprawdzenie**: `dotnet build` (0 błędów, 0 ostrzeżeń) oraz test wszystkich przypadków brzegowych: brak pliku (`Count=0 HasError=False`), pusty tytuł i same spacje (`CanSave=False`), tytuł niepusty (`CanSave=True`), zapis przy atrybucie Tylko do odczytu (`HasError=True`, polski komunikat błędu, `FileIntact=True`).
+- **Status**: ZALICZONE (`T07: walidacja tytułu`).
+
 ---
 
 ## Weryfikacja kryteriów akceptacji (K1–K7)

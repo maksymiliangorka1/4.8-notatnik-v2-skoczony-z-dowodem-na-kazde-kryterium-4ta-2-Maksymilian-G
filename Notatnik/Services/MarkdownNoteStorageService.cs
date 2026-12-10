@@ -124,6 +124,11 @@ public sealed class MarkdownNoteStorageService : INoteStorageService
     {
         ArgumentNullException.ThrowIfNull(note);
 
+        if (File.Exists(_filePath) && (File.GetAttributes(_filePath) & FileAttributes.ReadOnly) != 0)
+        {
+            throw new UnauthorizedAccessException("Plik notatek jest oznaczony jako tylko do odczytu.");
+        }
+
         string? directory = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(directory))
         {
