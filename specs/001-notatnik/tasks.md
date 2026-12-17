@@ -46,7 +46,7 @@ Lista atomowych zadań prowadzących do pełnej realizacji specyfikacji `specs/0
   - **Gotowe, gdy**: Przy pustym tytule lub samych spacjach przycisk zapisu jest nieaktywny; usunięcie `notatki.md` nie powoduje błędu przy starcie; ustawienie atrybutu Tylko do odczytu na `notatki.md` powoduje wyświetlenie polskiego komunikatu błędu przy próbie zapisu bez zamknięcia aplikacji i bez uszkodzenia pliku.
   - **Proponowany commit**: `T07: walidacja tytułu`
 
-- [ ] **T08 — Końcowa weryfikacja i dziennik dowodów**
+- [x] **T08 — Końcowa weryfikacja i dziennik dowodów**
   - **Zakres pracy**: Utworzenie projektu testowego `Notatnik.Tests` weryfikującego automatycznie K1–K7, wykonanie pełnych testów końcowych aplikacji (`dotnet build`, `dotnet test`, `dotnet run` dla wszystkich scenariuszy z ETAPU 8) oraz uzupełnienie pełnego `dziennik.md` z dowodami dla każdego kryterium K1–K7, opisem problemu specyfikacji i wynikami niezależnego przeglądu.
   - **Zamykane kryteria specyfikacji**: Pełne domknięcie i udokumentowanie dowodów dla K1, K2, K3, K4, K5, K6, K7.
   - **Gotowe, gdy**: `dotnet build` i `dotnet test` przechodzą w 100% bez błędów, wszystkie próby uruchomionej aplikacji zakończyły się wynikiem pozytywnym, a `dziennik.md` zawiera kompletne wpisy dowodowe dla każdego kryterium.
